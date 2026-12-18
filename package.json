@@ -1,0 +1,41 @@
+{
+  "name": "leave-management-be",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "lint": "eslint src tests db",
+    "build": "npm run lint && tsc -p tsconfig.json",
+    "start": "node --env-file=.env dist/src/main.js",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:status": "prisma migrate status",
+    "db:studio": "prisma studio",
+    "db:seed": "tsc -p tsconfig.json && node --env-file=.env dist/db/tasks.js",
+    "test": "tsc -p tsconfig.json && node --env-file=.env --test --test-concurrency=1 dist/tests/setup.test.js dist/tests/seed.test.js dist/tests/workflow.test.js dist/tests/locking.test.js",
+    "check": "prisma validate && npm run format:check && npm run build && npm test",
+    "test:api": "tsc -p tsconfig.json && node --env-file=.env --test dist/tests/workflow.test.js",
+    "format:check": "prettier --check src tests db eslint.config.mjs"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/jwt": "^11.0.2",
+    "@nestjs/platform-express": "^11.0.0",
+    "@prisma/client": "6.19.3",
+    "pg": "^8.13.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@nestjs/testing": "^11.0.0",
+    "@types/node": "^20.19.0",
+    "@types/pg": "^8.11.0",
+    "eslint": "^9.39.0",
+    "prettier": "^3.5.0",
+    "prisma": "6.19.3",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.40.0"
+  }
+}

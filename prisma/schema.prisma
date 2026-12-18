@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Department {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  users User[]
+
+  @@map("departments")
+}
+
+model Holiday {
+  date DateTime @id @db.Date
+  name String
+
+  @@map("holidays")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model LeaveBalance {
+  user_id       Int
+  leave_type_id Int
+  year          Int
+  entitled_days Int
+  used_days     Int       @default(0)
+  type          LeaveType @relation(fields: [leave_type_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user          User      @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([user_id, leave_type_id, year])
+  @@map("leave_balances")
+}
+
+model LeaveRequestLog {
+  id             Int          @id @default(autoincrement())
+  request_id     Int
+  actor_id       Int
+  action         String
+  from_status    String?
+  to_status      String
+  note           String?
+  created_at     DateTime     @default(now()) @db.Timestamptz(6)
+  user           User         @relation(fields: [actor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  leave_requests LeaveRequest @relation(fields: [request_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([request_id], map: "request_logs_request_idx")
+  @@map("leave_request_logs")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This table contains exclusion constraints and requires additional setup for migrations. Visit https://pris.ly/d/exclusion-constraints for more info.
+model LeaveRequest {
+  id                 Int               @id @default(autoincrement())
+  user_id            Int
+  leave_type_id      Int
+  start_date         DateTime          @db.Date
+  end_date           DateTime          @db.Date
+  days               Int
+  reason             String
+  status             String            @default("pending")
+  approver_id        Int?
+  decided_at         DateTime?         @db.Timestamptz(6)
+  reject_reason      String?
+  created_at         DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime          @default(now()) @db.Timestamptz(6)
+  leave_request_logs LeaveRequestLog[]
+  approver           User?             @relation("Approver", fields: [approver_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  type               LeaveType         @relation(fields: [leave_type_id], references: [id], onUpdate: NoAction)
+  owner              User              @relation("Owner", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([user_id, status, start_date(sort: Desc), id(sort: Desc)], map: "requests_history")
+  @@map("leave_requests")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model LeaveType {
+  id             Int            @id @default(autoincrement())
+  code           String         @unique
+  name           String
+  default_days   Int
+  is_paid        Boolean
+  leave_balances LeaveBalance[]
+  leave_requests LeaveRequest[]
+
+  @@map("leave_types")
+}
+
+model MigrationRecord {
+  name       String   @id
+  checksum   String
+  applied_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("schema_migrations")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model User {
+  id                 Int               @id @default(autoincrement())
+  email              String            @unique
+  password_hash      String
+  full_name          String
+  role               String
+  department_id      Int
+  manager_id         Int?
+  hired_at           DateTime          @db.Date
+  is_active          Boolean           @default(true)
+  leave_balances     LeaveBalance[]
+  leave_request_logs LeaveRequestLog[]
+  decisions          LeaveRequest[]    @relation("Approver")
+  requests           LeaveRequest[]    @relation("Owner")
+  department         Department        @relation(fields: [department_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  manager            User?             @relation("Management", fields: [manager_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reports            User[]            @relation("Management")
+
+  @@map("users")
+}

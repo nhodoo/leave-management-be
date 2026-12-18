@@ -1,0 +1,153 @@
+@base = http://localhost:3000
+@year = 2027
+@start = 2027-03-08
+@end = 2027-03-09
+@type = 1
+
+### 1. Chạy ba login theo thứ tự. Dùng REST Client trong VS Code.
+# @name employeeLogin
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"email":"employee@demo.com","password":"Password123!"}
+
+###
+# @name managerLogin
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"email":"manager@demo.com","password":"Password123!"}
+
+###
+# @name hrLogin
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"email":"hr@demo.com","password":"Password123!"}
+
+###
+@employee = {{employeeLogin.response.body.$.access_token}}
+@manager = {{managerLogin.response.body.$.access_token}}
+@hr = {{hrLogin.response.body.$.access_token}}
+
+### 2. Kiểm tra id nhân viên, ID loại phép và hạn mức trước khi tạo
+GET {{base}}/me
+Authorization: Bearer {{employee}}
+
+###
+GET {{base}}/leave-types
+Authorization: Bearer {{employee}}
+
+###
+GET {{base}}/balances/me?year={{year}}
+Authorization: Bearer {{employee}}
+
+### 3. Chọn ngày tương lai và đúng loại ANNUAL trước khi chạy
+# @name createLeave
+POST {{base}}/leave-requests
+Authorization: Bearer {{employee}}
+Content-Type: application/json
+
+{"leave_type_id":{{type}},"start_date":"{{start}}","end_date":"{{end}}","reason":"Nghỉ phép năm"}
+
+###
+@id = {{createLeave.response.body.$.id}}
+
+### 4. Xem, sửa khi pending
+GET {{base}}/leave-requests/{{id}}
+Authorization: Bearer {{employee}}
+
+###
+PATCH {{base}}/leave-requests/{{id}}
+Authorization: Bearer {{employee}}
+Content-Type: application/json
+
+{"reason":"Về thăm gia đình"}
+
+###
+GET {{base}}/leave-requests/me?year=2025&status=approved&page=2&limit=10
+Authorization: Bearer {{employee}}
+
+### 5. Xem danh sách và duyệt
+GET {{base}}/approvals/pending
+Authorization: Bearer {{manager}}
+
+###
+POST {{base}}/leave-requests/{{id}}/approve
+Authorization: Bearer {{manager}}
+
+### 6. Kiểm tra used tăng và xem báo cáo
+GET {{base}}/balances/me?year={{year}}
+Authorization: Bearer {{employee}}
+
+###
+GET {{base}}/reports/department-usage?year={{year}}
+Authorization: Bearer {{hr}}
+
+### 7. Hủy trước ngày nghỉ, chạy lại bước 6
+POST {{base}}/leave-requests/{{id}}/cancel
+Authorization: Bearer {{employee}}
+
+### Nhánh từ chối. Tạo lại ở bước 3 rồi chạy ngay request này
+POST {{base}}/leave-requests/{{id}}/reject
+Authorization: Bearer {{manager}}
+Content-Type: application/json
+
+{"reason":"Cần đổi lịch"}
+
+### Lỗi quyền 403
+GET {{base}}/reports/high-usage?year={{year}}
+Authorization: Bearer {{employee}}
+
+### HR xem mức sử dụng phép năm trên 80%
+GET {{base}}/reports/high-usage?year={{year}}
+Authorization: Bearer {{hr}}
+
+### HR xem đơn toàn công ty
+GET {{base}}/leave-requests?year=2026&limit=10
+Authorization: Bearer {{hr}}
+
+### CRUD loại phép do HR quản lý
+# @name newType
+POST {{base}}/leave-types
+Authorization: Bearer {{hr}}
+Content-Type: application/json
+
+{"code":"STUDY","name":"Nghỉ học","default_days":2,"is_paid":true}
+
+###
+PATCH {{base}}/leave-types/{{newType.response.body.$.id}}
+Authorization: Bearer {{hr}}
+Content-Type: application/json
+
+{"default_days":3}
+
+###
+DELETE {{base}}/leave-types/{{newType.response.body.$.id}}
+Authorization: Bearer {{hr}}
+
+### HR kiểm tra thông tin nhân sự
+GET {{base}}/users
+Authorization: Bearer {{hr}}
+
+### Phần tùy chọn. Tạo người dùng demo riêng, thay ID quản lý theo kết quả GET /me của manager
+# @name newEmployee
+POST {{base}}/users
+Authorization: Bearer {{hr}}
+Content-Type: application/json
+
+{"email":"student@example.org","full_name":"Người học","role":"employee","department_id":2,"manager_id":5,"hired_at":"2026-01-01","password":"LocalDemo123!"}
+
+### Cấp hạn mức tuyệt đối cho tài khoản vừa tạo
+PUT {{base}}/balances
+Authorization: Bearer {{hr}}
+Content-Type: application/json
+
+{"user_id":{{newEmployee.response.body.$.id}},"leave_type_id":{{type}},"year":{{year}},"entitled_days":12}
+
+### Ngừng sử dụng tài khoản thử
+PATCH {{base}}/users/{{newEmployee.response.body.$.id}}
+Authorization: Bearer {{hr}}
+Content-Type: application/json
+
+{"is_active":false}
