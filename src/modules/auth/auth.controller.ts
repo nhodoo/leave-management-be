@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { Public, CurrentUser } from './auth.guard';
 import { login, type Login, type Actor } from './auth.schema';
-import { ZodPipe } from '../../common/validation';
+import { ZodPipe } from '@/common/validation';
 
 @Controller()
 export class AuthController {

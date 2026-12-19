@@ -2,13 +2,14 @@
 
 Backend NestJS dùng PostgreSQL 16, Prisma 6.19.3, SQL tham số hóa, Zod và JWT. Nhân viên gửi đơn, quản lý trực tiếp xử lý, HR quản lý người dùng, hạn mức, loại phép và báo cáo.
 
-- [Bảng bằng chứng cho 4 success metric](docs/SUCCESS-METRICS.md)
-- [Sổ tay và câu hỏi ôn tập từ Phase 01 đến 09](docs/SO-TAY.md)
+- [Bảng bằng chứng cho 6 mục kỹ thuật](docs/SUCCESS-METRICS.md)
+- [Một trang về DTO → Repository → ORM](docs/DTO-REPOSITORY-ORM.md)
+- [Sổ tay và câu hỏi ôn tập từ Phase 01 đến 11](docs/SO-TAY.md)
 - [Kịch bản gọi API](api.http) · [Thiết kế](docs/DESIGN.md) · [13 bài SQL](sql/)
 
 ## Chạy từ thư mục gốc trong PowerShell
 
-Cần Docker Desktop đang chạy và Node.js kèm npm. Dự án đã được thử trên Node 24.21.0. Mốc Node 20 trong thiết kế và .nvmrc chưa được xác minh đầy đủ. Chạy từ thư mục gốc để CLI, seed và test tìm đúng cấu hình và file SQL.
+Cách A chỉ cần Docker Desktop đang chạy với Linux containers. Cách B dùng thêm Node.js và npm trên máy để sửa code và chạy test. Chọn một cách để tránh hai API cùng chiếm cổng 3000.
 
 **Nếu đã có .env**, giữ nguyên mật khẩu database và kiểm tra JWT_SECRET đã được đặt. **Nếu dựng trên máy mới**, chạy một lần để tạo .env riêng với hai giá trị ngẫu nhiên.
 
@@ -20,6 +21,62 @@ if (!(Test-Path .env)) {
   Set-Content .env $config -Encoding ascii
 }
 ```
+
+<a id="docker"></a>
+### Cách A · Chạy cả NestJS và PostgreSQL bằng Docker
+
+[Dockerfile](Dockerfile) tạo image Node 24 và sinh Prisma Client trong Linux. [Compose](docker-compose.yml) đọc biến từ .env, chờ PostgreSQL healthy rồi khởi động API. Mỗi lần khởi động, API chạy `prisma migrate deploy` trước khi lắng nghe HTTP. Nếu migration lỗi, xem logs trước khi thử lại. Không reset DB đang có dữ liệu.
+
+```powershell
+# Build image
+docker compose build api
+
+# Run cả hai service ở chế độ nền và chờ healthy
+docker compose up -d --wait
+docker compose ps
+
+# Logs và exec
+docker compose logs --tail 30 api
+docker compose exec api node -v
+docker compose exec api npm run db:status
+
+# Dữ liệu demo cho DB học tập mới. Bỏ qua nếu đã seed.
+docker compose exec api node dist/db/tasks.js
+```
+
+Muốn theo dõi log liên tục, chạy `docker compose logs -f api`, nhấn Ctrl+C để thoát xem log. Dùng `docker compose exec api sh` để vào shell, gõ `exit` để ra. Với PostgreSQL theo .env.example, chạy `docker compose exec db psql -U leave_dev -d leave_management`.
+
+**Thử HTTP sau khi seed** bằng PowerShell. Đổi 3000 nếu đã đổi PORT trong .env.
+
+```powershell
+$base = 'http://127.0.0.1:3000'
+$body = @{email='employee@demo.com'; password='Password123!'} | ConvertTo-Json
+$login = Invoke-RestMethod -Method Post -Uri "$base/auth/login" -ContentType 'application/json' -Body $body
+Invoke-RestMethod -Uri "$base/me" -Headers @{Authorization="Bearer $($login.access_token)"}
+```
+
+Kết quả có email employee@demo.com và role employee. Healthcheck gọi GET /me **không gửi token**, vì vậy 401 là kết quả mong đợi của phép thử đó.
+
+```powershell
+# Build lại sau khi sửa code, hoặc tạo lại container sau khi đổi .env
+docker compose up -d --build --wait
+# Khởi động lại API đang có, không build lại
+docker compose restart api
+# Dừng và gỡ container, giữ volume pgdata
+docker compose down
+```
+
+| Nơi kết nối | Địa chỉ mặc định |
+|---|---|
+| Trình duyệt, Postman hoặc api.http trên máy | http://127.0.0.1:3000 |
+| API trong Compose → PostgreSQL | db:5432 |
+| NestJS hoặc công cụ DB trên máy → PostgreSQL | 127.0.0.1:5433 |
+
+Không thêm `-v` vào lệnh down nếu muốn giữ dữ liệu. Khi cổng 3000 bận, dừng API local hoặc sửa PORT ở .env rồi chạy lại up. DB_PORT chỉ đổi cổng phía máy. Không cần đổi DB_HOST trong .env khi chuyển cách chạy.
+
+### Cách B · Chạy NestJS trên máy và PostgreSQL trong Docker
+
+Dùng Node 24 đã thử trên máy phát triển. Nếu vừa chạy cách A, dừng API container bằng `docker compose stop api`. Lệnh cuối dưới đây chạy HTTP ở foreground.
 
 ```powershell
 npm.cmd ci

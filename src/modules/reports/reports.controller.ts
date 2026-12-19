@@ -1,6 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { Roles } from '../auth/auth.guard';
-import { yearPipe } from '../../common/validation';
+import { Roles } from '@/modules/auth/auth.guard';
+import { yearPipe } from '@/common/validation';
 import { ReportsService } from './reports.service';
 @Controller('reports')
 @Roles('hr_admin')

@@ -91,3 +91,11 @@ Phần này ghi nhận những gì đã áp dụng thay cho các đề xuất ba
 - [x] README, api.http, sổ tay, bảng success metric. Test HTTP gộp theo luồng tại tests/workflow.test.ts, thử hai client ở tests/locking.test.ts.
 - [x] npm run check đạt trên Node 24.21.0 với PostgreSQL 16, gồm 13/13 test theo node:test.
 - Git và GitHub thuộc phạm vi người dùng tự thực hiện. Chưa xác minh CI từ xa hoặc Node 20.
+
+### P10 · DTO, Repository và ORM
+- [x] Tách DTO tạo và sửa loại phép dựa trên Zod, áp dụng ở controller, service và repository. Kiểm tra HTTP cho trường lạ, PATCH rỗng và chuẩn hóa dữ liệu.
+- [x] Viết [ghi chú một trang](../../DTO-REPOSITORY-ORM.md) và cập nhật sổ tay.
+
+### P11 · Docker cho API
+- [x] Build image Node 24 nhiều giai đoạn, sinh Prisma Client trong Linux, khởi động API sau khi DB sẵn sàng và migration hoàn tất.
+- [x] Kiểm tra build, up, logs, exec, restart, đăng nhập và đọc dữ liệu qua HTTP. Xem [README](../../../README.md#docker) và [sổ tay](../../SO-TAY.md#p11).

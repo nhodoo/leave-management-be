@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { role } from '../auth/auth.schema';
-import { id } from '../../common/validation';
+import { role } from '@/modules/auth/auth.schema';
+import { id } from '@/common/validation';
 export const newUser = z.strictObject({
   email: z.email().toLowerCase(),
   password: z.string().min(8).max(256),

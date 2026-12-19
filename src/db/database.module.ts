@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ENV, parseEnv } from '../config/env';
+import { ENV, parseEnv } from '@/config/env';
 import { PrismaService, DB_SCHEMA } from './prisma.service';
 @Module({
   providers: [

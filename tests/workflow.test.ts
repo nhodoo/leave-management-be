@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { Test } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
-import { sql } from '../src/db/sql';
-import { AppModule } from '../src/app.module';
+import { sql } from '@/db/sql';
+import { AppModule } from '@/app.module';
 import { connect, migrate } from './database';
-import { hashPassword } from '../src/common/password';
-import { today } from '../src/modules/leave-requests/leave-requests.service';
-import { PrismaService, DB_SCHEMA } from '../src/db/prisma.service';
+import { hashPassword } from '@/common/password';
+import { today } from '@/modules/leave-requests/leave-requests.service';
+import { PrismaService, DB_SCHEMA } from '@/db/prisma.service';
 
 test('HTTP workflow in an isolated PostgreSQL schema', async (t) => {
   const db = await connect();
@@ -140,12 +140,23 @@ test('HTTP workflow in an isolated PostgreSQL schema', async (t) => {
       const type = { name: 'Study', code: 'STUDY', default_days: 2, is_paid: true };
       await call('POST', '/leave-types', employee, type, 403);
       await call('POST', '/leave-types', hr, { ...type, default_days: -1 }, 400);
-      const saved = await call('POST', '/leave-types', hr, type, 201);
-      await call('POST', '/leave-types', hr, type, 409);
-      assert.equal(
-        (await call('PATCH', '/leave-types/' + saved.id, hr, { name: 'Training' })).name,
-        'Training',
+      await call('POST', '/leave-types', hr, { ...type, id: 999 }, 400);
+      await call('POST', '/leave-types', hr, { code: 'STUDY' }, 400);
+      const saved = await call(
+        'POST',
+        '/leave-types',
+        hr,
+        { ...type, code: ' study ', name: ' Study ' },
+        201,
       );
+      assert.deepEqual(saved, { ...type, id: saved.id });
+      await call('POST', '/leave-types', hr, type, 409);
+      const path = '/leave-types/' + saved.id;
+      await call('PATCH', path, hr, {}, 400);
+      await call('PATCH', path, hr, { id: 999 }, 400);
+      await call('PATCH', path, hr, { default_days: -1 }, 400);
+      const updated = await call('PATCH', path, hr, { name: 'Training' });
+      assert.deepEqual(updated, { ...saved, name: 'Training' });
       assert.equal((await call('GET', '/leave-types', employee)).length, 3);
       await call('DELETE', '/leave-types/' + saved.id, hr);
       await call('DELETE', '/leave-types/' + saved.id, hr, undefined, 404);

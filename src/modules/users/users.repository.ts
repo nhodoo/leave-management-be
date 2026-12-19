@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../db/prisma.service';
+import { PrismaService } from '@/db/prisma.service';
 import type { NewUser, EditUser } from './users.schema';
-import { dateOnly } from '../../db/date';
+import { dateOnly } from '@/db/date';
 const profile = {
   id: true,
   email: true,

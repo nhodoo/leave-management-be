@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Conflict, Validation } from '../../errors/app-error';
+import { Conflict, Validation } from '@/errors/app-error';
 import { BalancesRepository } from './balances.repository';
 import type { Grant } from './balances.schema';
 @Injectable()

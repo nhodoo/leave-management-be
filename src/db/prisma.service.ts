@@ -1,7 +1,7 @@
 import { Inject, Injectable, OnModuleInit, OnApplicationShutdown } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
-import { databaseUrl } from '../config/database-url';
-import { ENV, type Env } from '../config/env';
+import { databaseUrl } from '@/config/database-url';
+import { ENV, type Env } from '@/config/env';
 
 export const DB_SCHEMA = Symbol('DB_SCHEMA');
 

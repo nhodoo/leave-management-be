@@ -8,9 +8,9 @@ import {
   Query,
   HttpCode,
 } from '@nestjs/common';
-import { CurrentUser, Roles } from '../auth/auth.guard';
-import type { Actor } from '../auth/auth.schema';
-import { ZodPipe, idPipe } from '../../common/validation';
+import { CurrentUser, Roles } from '@/modules/auth/auth.guard';
+import type { Actor } from '@/modules/auth/auth.schema';
+import { ZodPipe, idPipe } from '@/common/validation';
 import { LeaveRequestsService } from './leave-requests.service';
 import {
   createRequest,

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { hashPassword } from '../../common/password';
-import { Validation, NotFound, Forbidden } from '../../errors/app-error';
+import { hashPassword } from '@/common/password';
+import { Validation, NotFound, Forbidden } from '@/errors/app-error';
 import { UsersRepository } from './users.repository';
 import type { NewUser, EditUser } from './users.schema';
 @Injectable()

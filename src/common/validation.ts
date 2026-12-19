@@ -1,6 +1,6 @@
 import { PipeTransform } from '@nestjs/common';
 import { z } from 'zod';
-import { Validation } from '../errors/app-error';
+import { Validation } from '@/errors/app-error';
 
 export class ZodPipe implements PipeTransform {
   constructor(private schema: z.ZodType) {}

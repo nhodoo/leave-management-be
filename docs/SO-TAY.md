@@ -1,6 +1,6 @@
 # Sổ tay học NestJS, SQL và Docker qua dự án quản lý nghỉ phép
 
-Sổ tay đi cùng mã nguồn, SQL và test của Phase 01–09. Để chuẩn bị trình bày, bắt đầu ở [bảng bằng chứng](SUCCESS-METRICS.md) và [13 câu hỏi tự kiểm tra](#oral).
+Sổ tay đi cùng mã nguồn, SQL và test của Phase 01–11. Để chuẩn bị trình bày, bắt đầu ở [bảng bằng chứng](SUCCESS-METRICS.md) và [13 câu hỏi tự kiểm tra](#oral).
 
 ## Mục lục
 
@@ -19,6 +19,8 @@ Sổ tay đi cùng mã nguồn, SQL và test của Phase 01–09. Để chuẩn 
 - [07 · Transaction và khóa](#p7)
 - [08 · View, index, HR](#p8)
 - [09 · Kiểm thử và xử lý lỗi demo](#p9)
+- [10 · DTO, Repository và ORM](#p10)
+- [11 · Đóng gói NestJS bằng Docker](#p11)
 - [Câu hỏi khi review](#oral)
 
 <a id="prisma"></a>
@@ -147,6 +149,21 @@ Không thể kết luận chỉ từ việc đổi ORM. Cần đo SQL thực thi
 
 <a id="nestjs"></a>
 ## NestJS và luồng request
+
+### Cách đọc đường dẫn import
+
+Alias là tên ngắn cho một đường dẫn. Trong [tsconfig.json](../tsconfig.json), `@/` trỏ đến `src/` và `@db-scripts/` trỏ đến thư mục `db/` ở gốc dự án. Ví dụ từ [controller loại phép](../src/modules/leave-types/leave-types.controller.ts) và [test seed](../tests/seed.test.ts) như sau.
+
+```ts
+import { ZodPipe, idPipe } from '@/common/validation';
+import { LeaveTypesService } from './leave-types.service';
+// Trong test seed
+import { seed } from '@db-scripts/tasks';
+```
+
+Giữ `./` cho file cùng thư mục hoặc thư mục con. Dùng alias khi cần đi lên thư mục cha. Phân biệt `@/db/` (kết nối DB của NestJS) với `@db-scripts/` (script nạp dữ liệu).
+
+**Tại sao cần tsc-alias?** TypeScript dùng paths để tìm file khi kiểm tra kiểu nhưng vẫn có thể giữ nguyên tên alias trong JavaScript. Lệnh `npm run compile` chạy tsc rồi tsc-alias để Node.js tìm được module trong dist. Vì vậy mở dist có thể thấy đường dẫn tương đối, còn mã TypeScript dùng alias. Dùng `npm run build` để chạy cả ESLint và biên dịch. Controller vẫn bị cấm import repository hoặc DB qua alias.
 
 ### Phase 01 · Chạy dự án trên máy bạn
 
@@ -399,7 +416,7 @@ volumes:
 | Nơi chạy ứng dụng | DB_HOST | DB_PORT |
 |---|---|---|
 | NestJS chạy trực tiếp trên Windows | `127.0.0.1` | `5433` |
-| Nếu sau này NestJS chạy trong container cùng mạng Compose với db | `db` | `5432` |
+| NestJS chạy trong container cùng mạng Compose với db | `db` | `5432` |
 
 Trong container NestJS, `localhost` trỏ về chính container NestJS. Khi gặp lỗi kết nối, hãy xác định ứng dụng đang chạy ở đâu trước khi sửa cổng.
 
@@ -495,6 +512,8 @@ Kết quả dự kiến là **3**. Container mới gắn lại volume `pgdata` c
 | 07 | Transaction, rollback, FOR UPDATE và hai phiên psql trong cùng container |
 | 08 | View, index và cách đọc EXPLAIN ANALYZE |
 | 09 | Kiểm thử tích hợp, E2E và kiểm tra cục bộ |
+| 10 | DTO tạo và cập nhật, Zod và Prisma trong module Leave Types |
+| 11 | Dockerfile nhiều giai đoạn, Compose, mạng, migration và kiểm tra container |
 
 ## Phần thực hành từ Phase 03 đến Phase 09
 
@@ -532,7 +551,7 @@ Kết quả dự kiến là **3**. Container mới gắn lại volume `pgdata` c
 <a id="p4"></a>
 ## Phase 04 · CRUD một loại phép
 
-Hãy dùng mã STUDY để không đụng dữ liệu có sẵn. Trong [controller loại phép](../src/modules/leave-types/leave-types.controller.ts), GET có thể dùng với mọi user đã đăng nhập. POST, PATCH và DELETE cần HR. [Schema](../src/modules/leave-types/leave-types.schema.ts) chuẩn hóa code thành chữ hoa. PATCH dùng partial vì chỉ sửa vài trường, nhưng từ chối object rỗng.
+Hãy dùng mã STUDY để không đụng dữ liệu có sẵn. Trong [controller loại phép](../src/modules/leave-types/leave-types.controller.ts), GET có thể dùng với mọi user đã đăng nhập. POST, PATCH và DELETE cần HR. [Schema tạo mới](../src/modules/leave-types/dto/create-leave-type.dto.ts) chuẩn hóa code thành chữ hoa. PATCH dùng partial vì chỉ sửa vài trường, nhưng từ chối object rỗng.
 
 | Lệnh | Điều cần quan sát |
 |---|---|
@@ -815,4 +834,64 @@ Lịch đổi ngày làm bù chưa được mô hình hóa, chưa lưu lịch s�
 - Phút 6–7. Tính tay một số dư, giải thích vì sao pending được giữ chỗ. Chạy SQL 02 với trang 2.
 - Phút 8–9. Mở SQL 12, dự đoán phiên nào phải chờ và giải thích 409 khi duyệt kép.
 - Phút 10. Chỉ ra một giới hạn và cách kiểm chứng bằng test. Nếu chưa giải thích được một bước, mở đúng file tương ứng trong [bảng bằng chứng](SUCCESS-METRICS.md).
+
+<a id="p10"></a>
+## Phase 10 · DTO, Repository và ORM
+
+**Bài tập** — Đọc [ghi chú một trang](DTO-REPOSITORY-ORM.md), sau đó tự dự đoán kết quả của các request dưới đây trước khi chạy bằng tài khoản HR. Dùng một mã chưa tồn tại.
+
+| Request | Kết quả và nơi quyết định |
+|---|---|
+| POST với code là `" study "`, tên hợp lệ, default_days = 2, is_paid = true | 201. Schema trim và đổi mã thành STUDY. PostgreSQL cấp id |
+| POST có thêm id = 999 | 400. strictObject chặn trường ngoài hợp đồng |
+| POST chỉ gửi tên | 400. DTO tạo mới yêu cầu đủ bốn trường |
+| PATCH chỉ gửi tên | 200. Chỉ tên thay đổi, Prisma giữ dữ liệu các cột còn lại |
+| PATCH gửi {} hoặc default_days = -1 | 400. Cần ít nhất một trường và số ngày hợp lệ |
+| POST trùng code | 409. PostgreSQL kiểm tra UNIQUE, mapper xử lý Prisma P2002 |
+
+**DTO là gì?** Data Transfer Object mô tả dữ liệu đi qua ranh giới giữa các phần của ứng dụng. [CreateLeaveTypeDto](../src/modules/leave-types/dto/create-leave-type.dto.ts) là kiểu đầu vào. Model LeaveType do Prisma sinh mô tả một dòng đã lưu, có thêm id. Khi repository khóa dòng với SELECT *, kiểu trả về là model. Khi tạo, repository chỉ nhận DTO đã qua pipe.
+
+**Tại sao dùng type thay vì class?** Dự án dùng Zod. Nếu khai báo lại từng trường trong class và schema riêng, hai định nghĩa có thể lệch nhau. z.infer suy ra type từ schema. TypeScript chỉ kiểm tra lúc biên dịch, nên [ZodPipe](../src/common/validation.ts) vẫn cần gọi safeParse lúc nhận JSON và trả data đã chuẩn hóa. Nếu controller truyền body gốc thay cho kết quả pipe, code có khoảng trắng sẽ không được chuẩn hóa.
+
+**Tại sao cần hai DTO?** [UpdateLeaveTypeDto](../src/modules/leave-types/dto/update-leave-type.dto.ts) kế thừa quy tắc của trường qua partial. Khi bỏ qua is_paid, Prisma giữ giá trị hiện tại. Khi gửi false, đó là yêu cầu thay đổi thật. [Service](../src/modules/leave-types/leave-types.service.ts) so sánh với undefined để phân biệt hai tình huống, đồng thời kiểm tra loại đã có đơn trong transaction.
+
+**Tự kiểm tra** — Tìm test `login, role checks, user administration and CRUD` ở [workflow.test.ts](../tests/workflow.test.ts). Test gửi dữ liệu qua HTTP và so toàn bộ object trước/sau PATCH. Nếu chỉ kiểm tra tên mới, test có thể bỏ qua lỗi làm mất các trường còn lại. Để chạy, khởi động PostgreSQL rồi dùng `npm run test:api` trên máy có Node và .env.
+
+<a id="p11"></a>
+## Phase 11 · Đưa NestJS vào Docker
+
+**Mục tiêu** — Một máy có Docker Desktop có thể build và chạy API cùng PostgreSQL, kể cả khi máy chưa cài Node. Dùng [lệnh trong README](../README.md#docker) tại thư mục gốc. Ví dụ leave_demo ở Phase 01 là bài tập riêng. Cấu hình thật là [docker-compose.yml](../docker-compose.yml).
+
+### Giải thích Dockerfile theo từng tầng
+
+1. **base** dùng Node 24 trên Debian slim, đặt WORKDIR /app. OpenSSL phục vụ Prisma, ca-certificates dùng để xác minh kết nối TLS khi tải gói.
+2. **build** sao chép package.json và package-lock.json trước rồi npm ci. Khi chỉ sửa controller, Docker có thể dùng lại lớp cài thư viện. Prisma Client được sinh trong Linux vì thư viện thực thi cho Windows không dùng được ở đây. npm run build chạy lint rồi tsc để tạo dist.
+3. **runtime** lấy các file JS đã biên dịch, Prisma schema và migration, hai file SQL seed và cấu hình mà CLI cần. USER node chạy với quyền người dùng thường. Image giữ node_modules của bước build để có Prisma CLI cho demo. Đổi lại image lớn hơn bản chỉ có thư viện production. Nếu tối ưu tiếp, có thể đưa migration sang một tác vụ riêng.
+
+**Build context** là những file Docker có thể đọc lúc build. [.dockerignore](../.dockerignore) giới hạn danh sách đầu vào để .env, .git, node_modules và dist từ máy không vào quá trình build. .gitignore chỉ tác động đến Git. Compose lấy từng giá trị môi trường cần thiết từ máy lúc chạy. Tránh chia sẻ output chứa biến môi trường hoặc log có token.
+
+### Từ lệnh up đến phản hồi API
+
+```text
+docker compose up -d --wait
+  db khởi động và gắn volume pgdata
+  pg_isready thành công
+  api chạy prisma migrate deploy
+  exec node dist/src/main.js
+  healthcheck gọi GET /me không token và nhận 401
+  máy thật gửi POST /auth/login rồi GET /me có token để kiểm tra dữ liệu
+```
+
+**Vì sao chạy migration lúc khởi động?** Khi build chưa có database đích. db:generate tạo client từ model, còn db:migrate áp dụng các migration chưa chạy lên DB được cấu hình. Dấu && bảo đảm migration lỗi thì API dừng. exec chuyển tiến trình chính sang Node để nhận tín hiệu dừng. Seed chỉ thực hiện theo lệnh riêng vì chứa mật khẩu demo. Trong image dùng `docker compose exec api node dist/db/tasks.js` để chạy mã đã biên dịch.
+
+**Vì sao khác cổng?** Trong mạng Compose, db là tên dịch vụ và 5432 là cổng PostgreSQL. Từ Windows, cổng mặc định là 5433. localhost trong container api là chính container api. EXPOSE 3000 mô tả cổng trong image. Mục ports trong Compose mới ánh xạ cổng ra 127.0.0.1 trên máy.
+
+| Câu hỏi khi demo | Cách kiểm chứng |
+|---|---|
+| Làm sao biết backend chạy trong Docker? | Xem `docker compose ps`, chạy `docker compose exec api node -v` và xem log khởi động Nest |
+| Khác nhau giữa build, up và exec? | Build tạo image, up tạo hoặc khởi động service, exec chạy thêm lệnh bên trong container đang chạy |
+| Sửa code rồi restart có cập nhật không? | Không. Image chứa code đã biên dịch, cần `docker compose up -d --build --wait` |
+| 401 có chứng minh DB truy vấn được không? | Healthcheck chỉ kiểm tra HTTP và guard. Đăng nhập rồi gọi /me để kiểm tra tài khoản thật |
+| Container dừng thì còn đơn không? | PostgreSQL ghi dữ liệu vào volume pgdata. down giữ volume, thêm -v có thể xóa dữ liệu. Volume không thay thế bản sao lưu |
+| Tại sao API không lên? | Kiểm tra ps, logs của db và api, cổng trùng, JWT_SECRET ít nhất 32 ký tự và trạng thái migration |
 

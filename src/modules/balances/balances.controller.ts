@@ -1,7 +1,7 @@
 import { Controller, Get, Query, Body, Put } from '@nestjs/common';
-import { Roles, CurrentUser } from '../auth/auth.guard';
-import type { Actor } from '../auth/auth.schema';
-import { yearPipe, ZodPipe } from '../../common/validation';
+import { Roles, CurrentUser } from '@/modules/auth/auth.guard';
+import type { Actor } from '@/modules/auth/auth.schema';
+import { yearPipe, ZodPipe } from '@/common/validation';
 import { grant, type Grant } from './balances.schema';
 import { BalancesService } from './balances.service';
 @Controller('balances')

@@ -6,7 +6,7 @@ import {
   SetMetadata,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { Forbidden } from '../../errors/app-error';
+import { Forbidden } from '@/errors/app-error';
 import { AuthService } from './auth.service';
 import type { Role } from './auth.schema';
 

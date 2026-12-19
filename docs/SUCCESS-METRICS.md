@@ -1,4 +1,4 @@
-# Bằng chứng cho 4 success metric
+# Bằng chứng cho 6 mục kỹ thuật
 
 Mỗi hàng có liên kết tương đối đến mã nguồn trong dự án. Khi đưa dự án lên GitHub, có thể lấy liên kết đến từng mục bằng biểu tượng cạnh tiêu đề. Để cố định phiên bản, mở file mã nguồn ở commit đã đánh giá rồi sao chép đường dẫn đến những dòng cần dẫn. Không đưa file .env hoặc token thật vào minh chứng.
 
@@ -8,6 +8,8 @@ Mỗi hàng có liên kết tương đối đến mã nguồn trong dự án. Kh
 | 2. CRUD, validation, lỗi và phân quyền | [CRUD loại phép](../src/modules/leave-types/leave-types.controller.ts) · [nghiệp vụ đơn](../src/modules/leave-requests/leave-requests.service.ts) | Chạy [api.http](../api.http) và `npm run test:api` |
 | 3. Lint, format, build và test | [ESLint](../eslint.config.mjs) · [Prettier](../.prettierrc) · [scripts](../package.json) | `npm run check`. CI từ xa chưa được xác minh |
 | 4. Phân tầng Controller → Service → Repository | [Controller](../src/modules/leave-requests/leave-requests.controller.ts) · [Service](../src/modules/leave-requests/leave-requests.service.ts) · [Repository](../src/modules/leave-requests/leave-requests.repository.ts) | Theo dõi cùng một hàm create và thử quy tắc cấm import trong [sổ tay](SO-TAY.md#nestjs) |
+| 5. DTO, Repository và ORM trong một module | [Ghi chú một trang](DTO-REPOSITORY-ORM.md) · [DTO](../src/modules/leave-types/dto/) · [Repository](../src/modules/leave-types/leave-types.repository.ts) · [Prisma](../prisma/schema.prisma) | POST và PATCH /leave-types bằng HR. Thử body có id hoặc PATCH rỗng để thấy 400 |
+| 6. Đóng gói và chạy ứng dụng bằng Docker | [Dockerfile](../Dockerfile) · [Compose](../docker-compose.yml) · [.dockerignore](../.dockerignore) · [README](../README.md#docker) | Build image, chạy api và db, xem logs, exec kiểm tra Prisma rồi gọi /me bằng JWT |
 
 ## 1. SQL có thể chạy lại
 
@@ -22,7 +24,7 @@ Mỗi hàng có liên kết tương đối đến mã nguồn trong dự án. Kh
 | Thao tác | Kỳ vọng | Bằng chứng |
 |---|---|---|
 | HR tạo, đọc danh sách, đổi tên rồi xóa loại chưa dùng | 201, 200, 200, 200 | [Service](../src/modules/leave-types/leave-types.service.ts) · [Repository](../src/modules/leave-types/leave-types.repository.ts) |
-| Gửi default_days âm | 400 VALIDATION_ERROR | [Schema](../src/modules/leave-types/leave-types.schema.ts) · [ZodPipe](../src/common/validation.ts) |
+| Gửi default_days âm | 400 VALIDATION_ERROR | [DTO tạo](../src/modules/leave-types/dto/create-leave-type.dto.ts) · [ZodPipe](../src/common/validation.ts) |
 | Thiếu JWT hoặc tài khoản đã khóa | 401 UNAUTHORIZED | [Xác thực](../src/modules/auth/auth.service.ts) |
 | Employee gọi báo cáo | 403 FORBIDDEN | [Guard](../src/modules/auth/auth.guard.ts) · [Reports](../src/modules/reports/reports.controller.ts) |
 | Manager khác nhóm xem đơn | 404 NOT_FOUND | [detail](../src/modules/leave-requests/leave-requests.service.ts) |
@@ -45,3 +47,11 @@ CRUD đầy đủ minh họa ở loại phép. Đơn nghỉ được hủy bằn
 Mở [controller](../src/modules/leave-requests/leave-requests.controller.ts) tại `@Post()`. Tìm `create` rồi `validate` ở [service](../src/modules/leave-requests/leave-requests.service.ts). Sang [repository](../src/modules/leave-requests/leave-requests.repository.ts) xem `workingDays`, `lockBalance`, `pending`, `create` và `log`. Cuối cùng mở [SQL 01](../sql/01_create_request.sql) để so sánh RETURNING với kết quả Prisma create. Service dùng ID đăng nhập, controller không nhận user_id do người gửi tự chọn.
 
 **Khi trình bày**, hãy chạy lại một trường hợp thành công và một trường hợp thất bại, chỉ ra code quyết định kết quả và nêu giới hạn bạn đã kiểm chứng. Có thể bắt đầu bằng [bộ câu hỏi cuối sổ tay](SO-TAY.md#oral).
+
+## 5. DTO, Repository và ORM
+
+Đọc [luồng POST /leave-types](DTO-REPOSITORY-ORM.md) rồi xem [CreateLeaveTypeDto](../src/modules/leave-types/dto/create-leave-type.dto.ts) và [UpdateLeaveTypeDto](../src/modules/leave-types/dto/update-leave-type.dto.ts). [Test HTTP](../tests/workflow.test.ts) kiểm tra mã có khoảng trắng được chuẩn hóa, field thừa bị từ chối và PATCH chỉ sửa tên vẫn giữ số ngày.
+
+## 6. Docker cho Backend
+
+[Hướng dẫn chạy](../README.md#docker) gồm build, run, logs và exec. Khi demo, mở `docker compose ps` để chỉ ra hai service api và db. Gọi /auth/login rồi /me với token giúp kiểm chứng kết nối tới PostgreSQL. [Sổ tay Phase 11](SO-TAY.md#p11) giải thích từng bước và các lỗi thường gặp.

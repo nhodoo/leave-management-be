@@ -1,10 +1,10 @@
 import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
-import { Roles, CurrentUser } from '../auth/auth.guard';
-import type { Actor } from '../auth/auth.schema';
-import { idPipe, ZodPipe } from '../../common/validation';
+import { Roles, CurrentUser } from '@/modules/auth/auth.guard';
+import type { Actor } from '@/modules/auth/auth.schema';
+import { idPipe, ZodPipe } from '@/common/validation';
 import { reject } from './approvals.schema';
 import { ApprovalsService } from './approvals.service';
-import { LeaveRequestsService } from '../leave-requests/leave-requests.service';
+import { LeaveRequestsService } from '@/modules/leave-requests/leave-requests.service';
 @Controller()
 @Roles('manager')
 export class ApprovalsController {

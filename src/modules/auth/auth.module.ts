@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { APP_GUARD } from '@nestjs/core';
-import { DatabaseModule } from '../../db/database.module';
-import { ENV, type Env } from '../../config/env';
+import { DatabaseModule } from '@/db/database.module';
+import { ENV, type Env } from '@/config/env';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { AuthRepository } from './auth.repository';

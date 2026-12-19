@@ -1,0 +1,20 @@
+# Only send build inputs to Docker, including no local .env or Windows binaries.
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!eslint.config.mjs
+!prisma.config.ts
+!prisma/
+!prisma/**
+!src/
+!src/**
+!db/
+!db/**
+!tests/
+!tests/**
+!sql/
+!sql/**
+**/.env*
+**/node_modules
+**/*.log

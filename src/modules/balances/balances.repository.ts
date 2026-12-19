@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../db/prisma.service';
+import { PrismaService } from '@/db/prisma.service';
 import type { Prisma } from '@prisma/client';
 import type { Grant } from './balances.schema';
 import { lockType, lockBalance, pending } from './balance-queries';

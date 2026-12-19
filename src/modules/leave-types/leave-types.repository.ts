@@ -1,14 +1,15 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../db/prisma.service';
-import type { Prisma } from '@prisma/client';
-import type { LeaveType } from './leave-types.schema';
+import { PrismaService } from '@/db/prisma.service';
+import type { Prisma, LeaveType } from '@prisma/client';
+import type { CreateLeaveTypeDto } from './dto/create-leave-type.dto';
+import type { UpdateLeaveTypeDto } from './dto/update-leave-type.dto';
 @Injectable()
 export class LeaveTypesRepository {
   constructor(private prisma: PrismaService) {}
   list() {
     return this.prisma.leaveType.findMany({ orderBy: { id: 'asc' } });
   }
-  create(data: LeaveType) {
+  create(data: CreateLeaveTypeDto) {
     return this.prisma.leaveType.create({ data });
   }
   run<T>(work: (tx: Prisma.TransactionClient) => Promise<T>) {
@@ -27,12 +28,8 @@ export class LeaveTypesRepository {
     });
     return request !== null;
   }
-  update(tx: Prisma.TransactionClient, id: number, data: LeaveType) {
-    const { code, name, default_days, is_paid } = data;
-    return tx.leaveType.update({
-      where: { id },
-      data: { code, name, default_days, is_paid },
-    });
+  update(tx: Prisma.TransactionClient, id: number, data: UpdateLeaveTypeDto) {
+    return tx.leaveType.update({ where: { id }, data });
   }
   remove(id: number) {
     return this.prisma.leaveType.delete({ where: { id } });

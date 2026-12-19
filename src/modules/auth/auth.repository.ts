@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../db/prisma.service';
+import { PrismaService } from '@/db/prisma.service';
 import { role } from './auth.schema';
 @Injectable()
 export class AuthRepository {

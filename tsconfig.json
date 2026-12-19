@@ -3,6 +3,10 @@
     "target": "ES2022",
     "module": "CommonJS",
     "rootDir": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@db-scripts/*": ["./db/*"]
+    },
     "outDir": "./dist",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,

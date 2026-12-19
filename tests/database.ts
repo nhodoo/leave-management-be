@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { Client } from 'pg';
-import { parseEnv } from '../src/config/env';
+import { parseEnv } from '@/config/env';
 
 export async function connect() {
   const env = parseEnv(process.env);

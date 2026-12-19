@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Test } from '@nestjs/testing';
 import { connect } from './database';
-import { AppModule } from '../src/app.module';
-import { parseEnv } from '../src/config/env';
-import { PrismaService } from '../src/db/prisma.service';
+import { AppModule } from '@/app.module';
+import { parseEnv } from '@/config/env';
+import { PrismaService } from '@/db/prisma.service';
 
 test('invalid configuration stops Nest initialization', async () => {
   const password = process.env.DB_PASSWORD;

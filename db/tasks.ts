@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { Prisma, PrismaClient } from '@prisma/client';
-import { databaseUrl } from '../src/config/database-url';
-import { parseEnv } from '../src/config/env';
+import { databaseUrl } from '@/config/database-url';
+import { parseEnv } from '@/config/env';
 import { seedUsers } from './seed/002_users';
 
 // The two trusted SQL files contain batches separated explicitly for PostgreSQL.

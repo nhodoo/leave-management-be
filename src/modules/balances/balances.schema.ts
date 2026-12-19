@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { days, id, year } from '../../common/validation';
+import { days, id, year } from '@/common/validation';
 export const grant = z.strictObject({
   user_id: id,
   leave_type_id: id,

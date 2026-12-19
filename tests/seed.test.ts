@@ -3,10 +3,10 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { randomUUID, scryptSync } from 'node:crypto';
 import { connect, migrate } from './database';
-import { seed } from '../db/tasks';
+import { seed } from '@db-scripts/tasks';
 import { PrismaClient } from '@prisma/client';
-import { parseEnv } from '../src/config/env';
-import { databaseUrl } from '../src/config/database-url';
+import { parseEnv } from '@/config/env';
+import { databaseUrl } from '@/config/database-url';
 
 test('fresh schema: constraints, demo users, balances, logs and reruns', async () => {
   const db = await connect();

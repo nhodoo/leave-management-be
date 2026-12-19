@@ -5,8 +5,8 @@ import {
   HttpException,
   Logger,
 } from '@nestjs/common';
-import { AppError, NotFound, Validation } from '../errors/app-error';
-import { mapPgError } from '../db/pg-error-mapper';
+import { AppError, NotFound, Validation } from '@/errors/app-error';
+import { mapPgError } from '@/db/pg-error-mapper';
 
 @Catch()
 export class AppExceptionFilter implements ExceptionFilter {

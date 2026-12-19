@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
-import { Conflict, Forbidden, NotFound, Validation } from '../../errors/app-error';
-import type { Actor } from '../auth/auth.schema';
+import { Conflict, Forbidden, NotFound, Validation } from '@/errors/app-error';
+import type { Actor } from '@/modules/auth/auth.schema';
 import { LeaveRequestsRepository } from './leave-requests.repository';
 import type {
   Action,

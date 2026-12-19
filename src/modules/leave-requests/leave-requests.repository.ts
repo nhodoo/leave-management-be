@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../db/prisma.service';
+import { PrismaService } from '@/db/prisma.service';
 import type { Prisma } from '@prisma/client';
-import { requestDates } from '../../db/date';
-import { lockBalance, lockType, pending } from '../balances/balance-queries';
+import { requestDates } from '@/db/date';
+import { lockBalance, lockType, pending } from '@/modules/balances/balance-queries';
 import type { CreateRequest, Leave, Part, History } from './leave-requests.schema';
 type Tx = Prisma.TransactionClient;
 function fields(data: CreateRequest, days: number) {

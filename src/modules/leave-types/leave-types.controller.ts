@@ -1,20 +1,29 @@
 import { Body, Controller, Get, Post, Patch, Delete, Param } from '@nestjs/common';
-import { Roles } from '../auth/auth.guard';
-import { ZodPipe, idPipe } from '../../common/validation';
+import { Roles } from '@/modules/auth/auth.guard';
+import { ZodPipe, idPipe } from '@/common/validation';
 import { LeaveTypesService } from './leave-types.service';
-import { leaveType, patchType, type LeaveType } from './leave-types.schema';
+import {
+  createLeaveTypeSchema,
+  type CreateLeaveTypeDto,
+} from './dto/create-leave-type.dto';
+import {
+  updateLeaveTypeSchema,
+  type UpdateLeaveTypeDto,
+} from './dto/update-leave-type.dto';
 @Controller('leave-types')
 export class LeaveTypesController {
   constructor(private types: LeaveTypesService) {}
   @Get() list() {
     return this.types.list();
   }
-  @Roles('hr_admin') @Post() create(@Body(new ZodPipe(leaveType)) body: LeaveType) {
+  @Roles('hr_admin')
+  @Post()
+  create(@Body(new ZodPipe(createLeaveTypeSchema)) body: CreateLeaveTypeDto) {
     return this.types.create(body);
   }
   @Roles('hr_admin') @Patch(':id') update(
     @Param('id', idPipe) id: number,
-    @Body(new ZodPipe(patchType)) body: Partial<LeaveType>,
+    @Body(new ZodPipe(updateLeaveTypeSchema)) body: UpdateLeaveTypeDto,
   ) {
     return this.types.update(id, body);
   }

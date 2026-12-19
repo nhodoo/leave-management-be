@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client';
-import { Conflict, Validation, NotFound } from '../errors/app-error';
+import { Conflict, Validation, NotFound } from '@/errors/app-error';
 
 export function mapPgError(error: unknown) {
   let code: unknown;

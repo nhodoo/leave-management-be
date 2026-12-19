@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client';
-import { hashPassword } from '../../src/common/password';
+import { hashPassword } from '@/common/password';
 
 export async function seedUsers(tx: Prisma.TransactionClient) {
   const departments = await tx.department.findMany({ orderBy: { id: 'asc' } });

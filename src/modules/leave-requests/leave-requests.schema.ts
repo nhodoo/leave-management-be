@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { id, pagination, year } from '../../common/validation';
+import { id, pagination, year } from '@/common/validation';
 const date = z.iso.date().refine((v) => v >= '1900-01-01' && v <= '9998-12-31');
 export const createRequest = z.strictObject({
   leave_type_id: id,

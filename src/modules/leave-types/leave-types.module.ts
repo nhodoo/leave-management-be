@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { DatabaseModule } from '../../db/database.module';
+import { DatabaseModule } from '@/db/database.module';
 import { LeaveTypesController } from './leave-types.controller';
 import { LeaveTypesService } from './leave-types.service';
 import { LeaveTypesRepository } from './leave-types.repository';

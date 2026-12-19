@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { DatabaseModule } from '../../db/database.module';
+import { DatabaseModule } from '@/db/database.module';
 import { BalancesController } from './balances.controller';
 import { BalancesService } from './balances.service';
 import { BalancesRepository } from './balances.repository';

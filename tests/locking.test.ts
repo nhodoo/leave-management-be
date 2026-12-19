@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { connect } from './database';
-import { sql } from '../src/db/sql';
+import { sql } from '@/db/sql';
 
 test('SQL 12: session B waits for A, then sees 12 days used', async () => {
   const a = await connect();

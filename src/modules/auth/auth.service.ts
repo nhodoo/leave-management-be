@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { Unauthorized } from '../../errors/app-error';
-import { matches } from '../../common/password';
+import { Unauthorized } from '@/errors/app-error';
+import { matches } from '@/common/password';
 import { AuthRepository } from './auth.repository';
 import type { Login } from './auth.schema';
 @Injectable()
